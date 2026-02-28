@@ -2,10 +2,10 @@ use core::{
     cell::{RefCell, RefMut},
     future::Future,
     pin::Pin,
-    sync::atomic::{AtomicU32, Ordering},
+//    sync::atomic::{AtomicU32, Ordering},
     task::{Context, Poll},
 };
-
+use portable_atomic::{AtomicU32, Ordering};
 use critical_section::Mutex;
 use fugit::{Duration, Instant};
 use heapless::{binary_heap::Min, BinaryHeap};
@@ -187,6 +187,7 @@ impl Ticker {
 
 #[interrupt]
 fn RTC0() {
+    rtt_target::rprintln!("RTC0 interrupt!");
     critical_section::with(|cs| {
         let mut rm_rtc = TICKER.rtc.borrow_ref_mut(cs);
         let rtc = rm_rtc.as_mut().unwrap();

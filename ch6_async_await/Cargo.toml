@@ -1,7 +1,13 @@
 [package]
-name = "zero-to-async"
+name = "zero-to-async-ch6"
 version = "0.1.0"
 edition = "2021"
+
+[[bin]]
+name = "zero-to-async-ch6"
+path = "./src/main.rs"
+test = false
+bench = false
 
 [dependencies]
 cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
@@ -13,9 +19,11 @@ futures = { version = "0.3.31", default-features = false, features = [
     "async-await",
 ] }
 heapless = { version = "0.8.0", features = ["portable-atomic"] }
-microbit-v2 = "0.16.0"
+#microbit-v2 = "0.16.0"
+microbit = "0.16.0"
 panic-rtt-target = "0.2.0"
 rtt-target = "0.6.2"
+portable-atomic = { version = "1.13.1", features = ["critical-section"] }
 
 [features]
 trigger-overflow = []

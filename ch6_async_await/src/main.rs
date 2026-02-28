@@ -13,13 +13,13 @@ use core::pin::pin;
 use button::ButtonDirection;
 use channel::{Channel, Receiver, Sender};
 use cortex_m_rt::entry;
-use embedded_hal::digital::{OutputPin, PinState};
+use embedded_hal::digital::PinState;
 use fugit::ExtU64;
 use futures::{select_biased, FutureExt};
 use gpiote::InputChannel;
 use led::LedRow;
 use microbit::{
-    gpio::NUM_COLS,
+    gpio::{NUM_COLS, NUM_ROWS},
     hal::{
         gpio::{Floating, Input, Output, Pin, PushPull},
         gpiote::Gpiote,
@@ -34,15 +34,15 @@ use time::Ticker;
 fn main() -> ! {
     rtt_init_print!();
     let mut board = Board::take().unwrap();
+    microbit::hal::clocks::Clocks::new(board.CLOCK).start_lfclk();  // Microbit v1.5 needs the LFCLK started
     Ticker::init(board.RTC0, &mut board.NVIC);
     let gpiote = Gpiote::new(board.GPIOTE);
-    let (col, mut row) = board.display_pins.degrade();
-    row[0].set_high().ok();
+    let (col, row) = board.display_pins.degrade();
     let button_l = board.buttons.button_a.degrade();
     let button_r = board.buttons.button_b.degrade();
 
     let channel: Channel<ButtonDirection> = Channel::new();
-    let led_task = pin!(led_task(col, channel.get_receiver()));
+    let led_task = pin!(led_task(col, row, channel.get_receiver()));
     let button_l_task = pin!(button_task(
         button_l,
         ButtonDirection::Left,
@@ -61,9 +61,10 @@ fn main() -> ! {
 
 async fn led_task(
     col: [Pin<Output<PushPull>>; NUM_COLS],
+    row: [Pin<Output<PushPull>>; NUM_ROWS],
     mut receiver: Receiver<'_, ButtonDirection>,
 ) {
-    let mut blinker = LedRow::new(col);
+    let mut blinker = LedRow::new(col, row);
     loop {
         blinker.toggle();
         select_biased! {

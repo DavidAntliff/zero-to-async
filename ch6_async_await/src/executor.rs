@@ -1,10 +1,10 @@
 use core::{
     future::Future,
     pin::Pin,
-    sync::atomic::{AtomicUsize, Ordering},
+    //sync::atomic::{AtomicUsize, Ordering},
     task::{Context, RawWaker, RawWakerVTable, Waker},
 };
-
+use portable_atomic::{AtomicUsize, Ordering};
 use cortex_m::asm;
 use heapless::mpmc::Q4;
 use rtt_target::rprintln;

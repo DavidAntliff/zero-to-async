@@ -1,5 +1,10 @@
 # Zero to Async
 
+**NOTE:** _The original project is written for the micro:bit v2 board.
+This fork contains modifications for some of the chapters to work with an older micro:bit v1.5 board._
+
+----
+
 This is the companion repository for the [YouTube video](https://youtu.be/wni5h5vIPhU), where we walk through
 the creation of a basic `async` runtime in embedded Rust from the ground up.
 The code for the end of each chapter is in its respective directory.

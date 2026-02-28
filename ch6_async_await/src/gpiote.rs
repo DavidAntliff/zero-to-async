@@ -1,9 +1,9 @@
 use core::{
     future::poll_fn,
-    sync::atomic::{AtomicUsize, Ordering},
+//    sync::atomic::{AtomicUsize, Ordering},
     task::Poll,
 };
-
+use portable_atomic::{AtomicUsize, Ordering};
 use embedded_hal::digital::{InputPin, PinState};
 use microbit::{
     hal::{
