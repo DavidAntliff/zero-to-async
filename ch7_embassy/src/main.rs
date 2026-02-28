@@ -24,24 +24,34 @@ async fn main(spawner: Spawner) {
     rtt_init_print!();
     let p = embassy_nrf::init(Default::default());
 
+    // Microbit v1.5 buttons: A = P0_17, B = P0_26
     spawner
-        .spawn(button_task(p.P0_14.into(), ButtonDirection::Left))
+        .spawn(button_task(p.P0_17.into(), ButtonDirection::Left))
         .unwrap();
     spawner
-        .spawn(button_task(p.P0_23.into(), ButtonDirection::Right))
+        .spawn(button_task(p.P0_26.into(), ButtonDirection::Right))
         .unwrap();
 
-    let _row1 = led_pin(p.P0_21.into());
+    // Microbit v1.5 LED matrix: 3 rows x 9 columns (electrical)
+    let row = [
+        led_pin(p.P0_13.into()), // ROW1
+        led_pin(p.P0_14.into()), // ROW2
+        led_pin(p.P0_15.into()), // ROW3
+    ];
     let col = [
-        led_pin(p.P0_28.into()),
-        led_pin(p.P0_11.into()),
-        led_pin(p.P0_31.into()),
-        led_pin(p.P1_05.into()),
-        led_pin(p.P0_30.into()),
+        led_pin(p.P0_04.into()), // COL1
+        led_pin(p.P0_05.into()), // COL2
+        led_pin(p.P0_06.into()), // COL3
+        led_pin(p.P0_07.into()), // COL4
+        led_pin(p.P0_08.into()), // COL5
+        led_pin(p.P0_09.into()), // COL6
+        led_pin(p.P0_10.into()), // COL7
+        led_pin(p.P0_11.into()), // COL8
+        led_pin(p.P0_12.into()), // COL9
     ];
 
     // LED task:
-    let mut blinker = LedRow::new(col);
+    let mut blinker = LedRow::new(col, row);
     loop {
         blinker.toggle();
         select_biased! {

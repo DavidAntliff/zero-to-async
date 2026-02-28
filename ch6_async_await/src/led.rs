@@ -37,16 +37,21 @@ impl LedRow {
         }
     }
 
-    /// Turn off the currently active LED (row low, col high).
+    /// Turn off the currently active LED: all rows low, col high.
     fn off(&mut self) {
-        let (r, c) = PHYS_ROW0[self.active_led];
-        self.row[r].set_low().ok();
+        let (_, c) = PHYS_ROW0[self.active_led];
+        for r in self.row.iter_mut() {
+            r.set_low().ok();
+        }
         self.col[c].set_high().ok();
     }
 
-    /// Turn on the currently active LED (row high, col low).
+    /// Turn on the currently active LED: only the correct row high, col low.
     fn on(&mut self) {
         let (r, c) = PHYS_ROW0[self.active_led];
+        for row in self.row.iter_mut() {
+            row.set_low().ok();
+        }
         self.row[r].set_high().ok();
         self.col[c].set_low().ok();
     }

@@ -2,7 +2,14 @@
 runner = "probe-rs run --chip=nRF52833_xxAA"
 
 [build]
-target = "thumbv7em-none-eabihf"
+#target = "thumbv7em-none-eabihf"
+target = "thumbv6m-none-eabi"
 
 [target.thumbv7em-none-eabihf]
 rustflags = ["-C", "link-arg=-Tlink.x"]
+
+[target.thumbv6m-none-eabi]
+runner = 'probe-rs run --chip nRF51822_xxAA --protocol swd'
+rustflags = [
+    "-C", "link-arg=-Tlink.x",
+]
